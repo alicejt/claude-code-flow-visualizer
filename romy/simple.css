@@ -500,17 +500,31 @@ footer {
   stroke-width: 0.8;
 }
 
-.graph-schedules .schedule-tick {
-  stroke-dasharray: none;
+.graph-schedules .schedule-node {
+  fill: var(--surface);
   stroke: var(--blue);
-  stroke-opacity: 0.72;
-  stroke-width: 1.5;
+  stroke-dasharray: none;
+  stroke-opacity: 0.78;
+  stroke-width: 1.1;
 }
 
-.graph-schedules .graph-detail-target:hover .schedule-tick,
-.graph-schedules .graph-detail-target:focus .schedule-tick {
+.graph-schedules .schedule-focus-ring {
+  fill: none;
+  stroke: var(--teal);
+  stroke-dasharray: none;
+  stroke-opacity: 0;
+  stroke-width: 1;
+}
+
+.graph-schedules .graph-detail-target:hover .schedule-focus-ring,
+.graph-schedules .graph-detail-target:focus .schedule-focus-ring {
+  stroke-opacity: 0.52;
+}
+
+.graph-schedules .graph-detail-target:hover .schedule-node,
+.graph-schedules .graph-detail-target:focus .schedule-node {
   stroke-opacity: 1;
-  stroke-width: 2.5;
+  stroke-width: 1.5;
 }
 
 .graph-capability-edges path {
@@ -743,9 +757,11 @@ footer {
 }
 
 .legend-schedule {
-  width: 18px !important;
-  height: 1px !important;
-  background: var(--blue);
+  width: 8px !important;
+  height: 8px !important;
+  border: 1px solid var(--blue);
+  background: var(--surface);
+  transform: rotate(45deg);
 }
 
 .legend-guardrail {

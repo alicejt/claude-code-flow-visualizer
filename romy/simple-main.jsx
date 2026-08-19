@@ -528,7 +528,8 @@ function ArchitectureGraph() {
                   >
                     <path d={`M${x} ${y} L${x} ${y < 100 ? 74 : 626}`} />
                     <rect className="schedule-hit-area" x={x - 14} y={y - 10} width="28" height="20" />
-                    <path className="schedule-tick" d={`M${x - 10} ${y} H${x + 10}`} />
+                    <rect className="schedule-focus-ring" x={x - 8} y={y - 8} width="16" height="16" transform={`rotate(45 ${x} ${y})`} />
+                    <rect className="schedule-node" x={x - 4} y={y - 4} width="8" height="8" transform={`rotate(45 ${x} ${y})`} />
                   </g>
                 );
               })}
