@@ -19,6 +19,7 @@ test("committed Romy standalone artifacts match current source", async () => {
       "bundle.js",
       "simple-bundle.js",
       "romy-ecosystem.html",
+      "romy-ecosystem-frame.html",
       "romy-ecosystem-technical.html",
     ]) {
       assert.equal(
@@ -47,4 +48,14 @@ test("public ecosystem view includes named hover detail and corpus routing", () 
   assert.match(html, /graph-node-hit/);
   assert.match(source, /External action block/);
   assert.match(source, /Position · Audience · Channels · Plan/);
+});
+
+test("frame-only ecosystem view keeps the interactive architecture without page chrome", () => {
+  const html = readFileSync(join(here, "romy-ecosystem-frame.html"), "utf8");
+
+  assert.match(html, /Romy - Ecosystem Frame/);
+  assert.match(html, /body class="romy-frame-only"/);
+  assert.match(html, /architecture-heading/);
+  assert.match(html, /display: none !important/);
+  assert.doesNotMatch(html, /romy-ecosystem-technical\.html/);
 });
