@@ -306,6 +306,7 @@ footer {
   font-size: 12.5px;
 }
 
+.architecture-section,
 .system-section,
 .areas-section {
   padding: clamp(110px, 13vw, 170px) 0 0;
@@ -339,6 +340,295 @@ footer {
   font-size: 17px;
   line-height: 1.65;
   text-wrap: pretty;
+}
+
+.architecture-shell {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow-marketing);
+}
+
+.graph-toolbar {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.graph-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.graph-filters button {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--secondary);
+  cursor: pointer;
+  font: 600 12px/1 var(--font-sans);
+}
+
+.graph-filters button:hover {
+  border-color: var(--line-hover);
+  background: var(--surface);
+}
+
+.graph-filters button.active {
+  border-color: rgba(20, 133, 122, 0.38);
+  background: var(--teal-tint);
+  color: var(--teal-hover);
+}
+
+.graph-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.architecture-canvas {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  background:
+    radial-gradient(38% 46% at 50% 48%, rgba(228, 244, 241, 0.64) 0%, rgba(228, 244, 241, 0) 72%),
+    var(--canvas);
+  scrollbar-color: var(--line-hover) transparent;
+  scrollbar-width: thin;
+}
+
+.architecture-canvas:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: -3px;
+}
+
+.ecosystem-graph {
+  display: block;
+  width: 100%;
+  min-width: 800px;
+  height: auto;
+  min-height: 620px;
+}
+
+.graph-layer,
+.graph-capability-nodes circle {
+  transition: opacity 180ms ease;
+}
+
+.graph-layer.dimmed,
+.graph-capability-nodes .dimmed {
+  opacity: 0.1;
+}
+
+.connector-edge {
+  fill: none;
+  stroke: var(--pink);
+  stroke-opacity: 0.12;
+  stroke-width: 1.2;
+}
+
+.connector-node {
+  fill: var(--pink-tint);
+  stroke: var(--pink);
+  stroke-width: 1.4;
+}
+
+.graph-schedules path {
+  fill: none;
+  stroke: var(--blue);
+  stroke-dasharray: 3 7;
+  stroke-opacity: 0.13;
+  stroke-width: 1;
+}
+
+.graph-schedules rect {
+  fill: var(--blue-tint);
+  stroke: var(--blue);
+  stroke-opacity: 0.7;
+}
+
+.graph-capability-edges path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.055;
+  stroke-width: 0.9;
+}
+
+.graph-group-label text,
+.graph-small-label,
+.feedback-label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.graph-group-label rect {
+  stroke: rgba(30, 28, 34, 0.08);
+}
+
+.graph-core > circle {
+  fill: var(--surface);
+  stroke: rgba(20, 133, 122, 0.38);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 10px 18px rgba(28, 26, 33, 0.06));
+}
+
+.graph-core .graph-core-inner {
+  fill: var(--teal-band);
+  stroke: var(--line);
+}
+
+.graph-core-title {
+  fill: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.graph-core-copy {
+  fill: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+}
+
+.graph-guardrails rect {
+  fill: var(--surface);
+  stroke: rgba(20, 133, 122, 0.3);
+  stroke-width: 1.3;
+}
+
+.graph-guardrails path {
+  fill: var(--teal-tint);
+  stroke: var(--teal);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.graph-guardrails .graph-small-label {
+  fill: var(--muted);
+}
+
+.approval-edge,
+.feedback-edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.feedback-edge {
+  stroke: var(--coral);
+  stroke-opacity: 0.52;
+}
+
+.feedback-label {
+  fill: var(--coral);
+  font-size: 10.5px;
+}
+
+.approval-gate rect {
+  fill: var(--surface);
+  stroke: rgba(20, 133, 122, 0.48);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 10px 18px rgba(28, 26, 33, 0.06));
+}
+
+.approval-gate .graph-small-label {
+  fill: var(--teal);
+}
+
+.approval-title {
+  fill: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 300;
+}
+
+.approval-option {
+  fill: var(--secondary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+
+.approval-note {
+  fill: var(--teal);
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding: 18px 22px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.graph-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.graph-legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+}
+
+.legend-agent {
+  border-radius: 50%;
+  background: var(--violet);
+}
+
+.legend-skill {
+  border: 2px solid var(--violet);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.legend-connector {
+  border: 1px solid var(--pink);
+  border-radius: 2px;
+  background: var(--pink-tint);
+}
+
+.legend-schedule {
+  width: 18px !important;
+  height: 6px !important;
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  background: var(--blue-tint);
+}
+
+.legend-guardrail {
+  width: 14px !important;
+  border: 1px solid var(--teal);
+  border-radius: 4px;
+  background: var(--teal-tint);
+}
+
+.graph-boundary {
+  margin: 0;
+  padding: 0 22px 22px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
 }
 
 .system-map {
@@ -778,7 +1068,8 @@ footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-block: 76px 42px;
+  margin-top: clamp(100px, 12vw, 150px);
+  padding-block: 0 42px;
 }
 
 footer p {
@@ -820,6 +1111,11 @@ footer p {
 
   .hero-network {
     max-width: 480px;
+  }
+
+  .graph-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .inventory-strip {
@@ -935,6 +1231,7 @@ footer p {
     padding: 18px;
   }
 
+  .architecture-section,
   .system-section,
   .areas-section {
     padding-top: 108px;
@@ -1033,6 +1330,36 @@ footer p {
     align-items: flex-start;
     flex-direction: column;
     gap: 18px;
+  }
+
+  .architecture-shell {
+    margin-inline: -14px;
+    border-radius: 0;
+    border-inline: 0;
+  }
+
+  .graph-toolbar {
+    padding-inline: 14px;
+  }
+
+  .graph-filters {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 3px;
+    scrollbar-width: none;
+  }
+
+  .graph-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .graph-filters button {
+    flex: 0 0 auto;
+  }
+
+  .ecosystem-graph {
+    min-width: 780px;
   }
 }
 

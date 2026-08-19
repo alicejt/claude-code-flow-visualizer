@@ -271,6 +271,215 @@ function ProductAreas() {
   );
 }
 
+const graphGroups = [
+  { id: 'operations', label: 'Operations', x: 690, y: 180, count: 19, color: '#3b6ea5', tint: '#e3eef7' },
+  { id: 'strategy', label: 'Strategy', x: 310, y: 180, count: 19, color: '#6a5fb8', tint: '#ece9fa' },
+  { id: 'signals', label: 'Signals', x: 310, y: 510, count: 18, color: '#b5557c', tint: '#fbe4ee' },
+  { id: 'distribution', label: 'Distribution', x: 690, y: 510, count: 18, color: '#b4532a', tint: '#fbe9da' },
+];
+
+function buildGraphNodes() {
+  let globalIndex = 0;
+  return graphGroups.flatMap((group) =>
+    Array.from({ length: group.count }, (_, index) => {
+      const angle = index * 2.3999632297;
+      const radius = 34 + Math.sqrt(index) * 28;
+      const node = {
+        id: `capability-${globalIndex}`,
+        kind: globalIndex < 50 ? 'agent' : 'skill',
+        group: group.id,
+        color: group.color,
+        x: group.x + Math.cos(angle) * radius * 1.18,
+        y: group.y + Math.sin(angle) * radius * 0.72,
+      };
+      globalIndex += 1;
+      return node;
+    }),
+  );
+}
+
+const graphNodes = buildGraphNodes();
+const connectorNodes = Array.from({ length: 16 }, (_, index) => {
+  const angle = -Math.PI / 2 + (index / 16) * Math.PI * 2;
+  return {
+    id: `connector-${index}`,
+    x: 500 + Math.cos(angle) * 420,
+    y: 350 + Math.sin(angle) * 280,
+  };
+});
+
+function ArchitectureGraph() {
+  const [focus, setFocus] = useState('all');
+  const focusLabels = {
+    all: 'Showing the complete aggregated system',
+    agents: 'Showing 50 agent nodes',
+    skills: 'Showing 24 deterministic skill nodes',
+    connectors: 'Showing 16 connector nodes',
+  };
+
+  return (
+    <section className="architecture-section" id="architecture" aria-labelledby="architecture-heading">
+      <div className="section-heading architecture-heading">
+        <h2 id="architecture-heading">The system behind a single prepared move.</h2>
+        <p>
+          Seventy-four capabilities, 16 connectors, four guardrails and nine scheduled runs all work
+          against the same company context and outcome record. This graph groups them by product area.
+        </p>
+      </div>
+
+      <div className="architecture-shell">
+        <div className="graph-toolbar">
+          <div className="graph-filters" role="group" aria-label="Highlight part of the ecosystem graph">
+            {[
+              ['all', 'Whole system'],
+              ['agents', '50 agents'],
+              ['skills', '24 skills'],
+              ['connectors', '16 connectors'],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={focus === id ? 'active' : ''}
+                aria-pressed={focus === id}
+                onClick={() => setFocus(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="graph-status" aria-live="polite">{focusLabels[focus]}</p>
+        </div>
+
+        <div className="architecture-canvas" tabIndex="0" aria-label="Scrollable aggregated Romy system graph">
+          <svg className="ecosystem-graph" viewBox="0 0 1200 700" role="img" aria-labelledby="graph-title graph-description">
+            <title id="graph-title">Aggregated Romy ecosystem graph</title>
+            <desc id="graph-description">
+              Fifty agent nodes and twenty-four deterministic skill nodes are grouped into Operations,
+              Strategy, Signals and Distribution. Sixteen connectors surround the capability network.
+              Four guardrails sit before the user approval gate, and nine scheduled runs feed the system.
+            </desc>
+
+            <g className={`graph-layer graph-connectors ${focus !== 'all' && focus !== 'connectors' ? 'dimmed' : ''}`}>
+              {connectorNodes.map((connector, index) => {
+                const target = graphGroups[index % graphGroups.length];
+                return (
+                  <g key={connector.id}>
+                    <path className="connector-edge" d={`M${connector.x} ${connector.y} Q500 350 ${target.x} ${target.y}`} />
+                    <rect className="connector-node" x={connector.x - 5} y={connector.y - 5} width="10" height="10" rx="2" />
+                  </g>
+                );
+              })}
+            </g>
+
+            <g className="graph-schedules" aria-hidden="true">
+              {Array.from({ length: 9 }, (_, index) => {
+                const x = 180 + index * 80;
+                const y = index % 2 === 0 ? 36 : 664;
+                return (
+                  <g key={`schedule-${index}`}>
+                    <path d={`M${x} ${y} L${x} ${y < 100 ? 74 : 626}`} />
+                    <rect x={x - 12} y={y - 4} width="24" height="8" rx="4" />
+                  </g>
+                );
+              })}
+            </g>
+
+            <g className="graph-capability-edges" aria-hidden="true">
+              {graphNodes.map((node) => (
+                <path key={`edge-${node.id}`} d={`M${node.x} ${node.y} Q500 350 500 350`} />
+              ))}
+              {graphGroups.map((group, groupIndex) => {
+                const nodes = graphNodes.filter((node) => node.group === group.id);
+                return nodes.slice(1).map((node, index) => {
+                  const previous = nodes[(index + groupIndex * 2) % nodes.length];
+                  return <path key={`local-${group.id}-${index}`} d={`M${previous.x} ${previous.y} L${node.x} ${node.y}`} />;
+                });
+              })}
+            </g>
+
+            {graphGroups.map((group) => (
+              <g className="graph-group-label" key={group.id} transform={`translate(${group.x - 57} ${group.y - 18})`}>
+                <rect width="114" height="36" rx="18" fill={group.tint} />
+                <text x="57" y="22" textAnchor="middle" fill={group.color}>{group.label}</text>
+              </g>
+            ))}
+
+            <g className="graph-capability-nodes">
+              {graphNodes.map((node) => {
+                const isDimmed = focus !== 'all' && focus !== `${node.kind}s`;
+                return node.kind === 'agent' ? (
+                  <circle
+                    key={node.id}
+                    className={isDimmed ? 'dimmed' : ''}
+                    cx={node.x}
+                    cy={node.y}
+                    r="5.4"
+                    fill={node.color}
+                  />
+                ) : (
+                  <circle
+                    key={node.id}
+                    className={isDimmed ? 'dimmed' : ''}
+                    cx={node.x}
+                    cy={node.y}
+                    r="6"
+                    fill="#ffffff"
+                    stroke={node.color}
+                    strokeWidth="2"
+                  />
+                );
+              })}
+            </g>
+
+            <g className="graph-core" transform="translate(500 350)">
+              <circle r="78" />
+              <circle className="graph-core-inner" r="56" />
+              <image href={romyMark} x="-20" y="-37" width="40" height="40" />
+              <text className="graph-core-title" textAnchor="middle" y="18">Shared context</text>
+              <text className="graph-core-copy" textAnchor="middle" y="40">method · company · record</text>
+            </g>
+
+            <g className="graph-guardrails" transform="translate(862 218)">
+              <text className="graph-small-label" x="34" y="-18" textAnchor="middle">4 guardrails</text>
+              {[0, 1, 2, 3].map((index) => (
+                <g key={`guardrail-${index}`} transform={`translate(0 ${index * 76})`}>
+                  <rect width="68" height="48" rx="12" />
+                  <path d="M34 11 45 16v9c0 7-4.5 12-11 15-6.5-3-11-8-11-15v-9l11-5Z" />
+                </g>
+              ))}
+            </g>
+
+            <path className="approval-edge" d="M820 350 H850 M930 350 H967" />
+
+            <g className="approval-gate" transform="translate(968 278)">
+              <rect width="190" height="144" rx="18" />
+              <text className="graph-small-label" x="95" y="32" textAnchor="middle">Human approval</text>
+              <text className="approval-title" x="95" y="64" textAnchor="middle">You decide</text>
+              <text className="approval-option" x="95" y="90" textAnchor="middle">approve · edit · reject</text>
+              <text className="approval-note" x="95" y="118" textAnchor="middle">Nothing sends without you</text>
+            </g>
+
+            <path className="feedback-edge" d="M1063 438 C1063 606 750 640 512 444" />
+            <text className="feedback-label" x="820" y="632" textAnchor="middle">Outcome returns to the record</text>
+          </svg>
+        </div>
+
+        <div className="graph-legend" aria-label="Graph legend">
+          <span><i className="legend-agent" />Agent</span>
+          <span><i className="legend-skill" />Deterministic skill</span>
+          <span><i className="legend-connector" />Connector</span>
+          <span><i className="legend-schedule" />Scheduled run</span>
+          <span><i className="legend-guardrail" />Guardrail</span>
+        </div>
+        <p className="graph-boundary">
+          This public view groups capabilities by function. Prompt content, model providers, internal
+          tool names and the exact orchestration stay out of it.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function App() {
   const inventory = useMemo(() => getInventory(ROMY_FILES), []);
   const metrics = [
@@ -289,8 +498,8 @@ function App() {
           <nav aria-label="Ecosystem navigation">
             <a href="#system">System</a>
             <a href="#areas">Product areas</a>
-            <a className="technical-link" href="./romy-ecosystem-technical.html">
-              Technical map <span aria-hidden="true">→</span>
+            <a className="technical-link" href="#architecture">
+              Behind the scenes <span aria-hidden="true">→</span>
             </a>
           </nav>
         </div>
@@ -329,16 +538,9 @@ function App() {
           ))}
         </div>
 
+        <ArchitectureGraph />
         <SystemView />
         <ProductAreas />
-
-        <section className="technical-cta" aria-labelledby="technical-heading">
-          <div>
-            <h2 id="technical-heading">Need the wiring diagram?</h2>
-            <p>Every agent, skill, connector, hook and scheduled run is still available in the audit view.</p>
-          </div>
-          <a href="./romy-ecosystem-technical.html">Open the technical map <span aria-hidden="true">→</span></a>
-        </section>
       </main>
 
       <footer>

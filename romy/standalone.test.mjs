@@ -32,9 +32,10 @@ test("committed Romy standalone artifacts match current source", async () => {
   }
 });
 
-test("simplified view keeps the technical audit map available", () => {
+test("public ecosystem view omits the internal technical map", () => {
   const html = readFileSync(join(here, "romy-ecosystem.html"), "utf8");
 
   assert.match(html, /Romy - Ecosystem/);
-  assert.match(html, /romy-ecosystem-technical\.html/);
+  assert.doesNotMatch(html, /romy-ecosystem-technical\.html/);
+  assert.match(html, /Behind the scenes/);
 });
