@@ -9,7 +9,8 @@ const root = dirname(here);
 
 export async function buildStandalone(outDir = here) {
   const scratch = mkdtempSync(join(tmpdir(), "romy-standalone-"));
-  const scratchBundle = join(scratch, "bundle.js");
+  const scratchTechnicalBundle = join(scratch, "bundle.js");
+  const scratchSimpleBundle = join(scratch, "simple-bundle.js");
 
   try {
     await build({
@@ -19,35 +20,68 @@ export async function buildStandalone(outDir = here) {
       format: "iife",
       legalComments: "eof",
       minify: true,
-      outfile: scratchBundle,
+      outfile: scratchTechnicalBundle,
       platform: "browser",
     });
 
-    const bundle = readFileSync(scratchBundle, "utf8");
-    if (bundle.includes("</script>")) {
+    await build({
+      bundle: true,
+      define: { "process.env.NODE_ENV": '"production"' },
+      entryPoints: [join(here, "simple-main.jsx")],
+      format: "iife",
+      legalComments: "eof",
+      loader: { ".css": "text", ".svg": "dataurl" },
+      minify: true,
+      outfile: scratchSimpleBundle,
+      platform: "browser",
+    });
+
+    const technicalBundle = readFileSync(scratchTechnicalBundle, "utf8");
+    const simpleBundle = readFileSync(scratchSimpleBundle, "utf8");
+    if (technicalBundle.includes("</script>") || simpleBundle.includes("</script>")) {
       throw new Error("Standalone bundle contains a closing script tag");
     }
 
-    const html = [
+    const technicalHtml = [
       "<!doctype html>",
       '<html lang="en">',
       "<head>",
       '<meta charset="UTF-8"/>',
       '<meta name="viewport" content="width=device-width, initial-scale=1.0"/>',
-      "<title>Romy - AI Ecosystem Map</title>",
+      "<title>Romy - Technical Ecosystem Map</title>",
       '<script src="https://cdn.tailwindcss.com"></script>',
       "<script>window.__ROMY_AUTOLOAD=true;</script>",
       "</head>",
       "<body>",
       '<div id="root"></div>',
-      `<script>${bundle}</script>`,
+      `<script>${technicalBundle}</script>`,
       "</body>",
       "</html>",
       "",
     ].join("\n");
 
-    writeFileSync(join(outDir, "bundle.js"), bundle);
-    writeFileSync(join(outDir, "romy-ecosystem.html"), html);
+    const simpleHtml = [
+      "<!doctype html>",
+      '<html lang="en">',
+      "<head>",
+      '<meta charset="UTF-8"/>',
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0"/>',
+      '<meta name="description" content="A simplified view of the Romy ecosystem: what it knows, what it does, where approval sits and what it learns."/>',
+      '<meta name="color-scheme" content="light"/>',
+      "<title>Romy - Ecosystem</title>",
+      "</head>",
+      "<body>",
+      '<div id="root"></div>',
+      `<script>${simpleBundle}</script>`,
+      "</body>",
+      "</html>",
+      "",
+    ].join("\n");
+
+    writeFileSync(join(outDir, "bundle.js"), technicalBundle);
+    writeFileSync(join(outDir, "simple-bundle.js"), simpleBundle);
+    writeFileSync(join(outDir, "romy-ecosystem-technical.html"), technicalHtml);
+    writeFileSync(join(outDir, "romy-ecosystem.html"), simpleHtml);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -55,5 +89,5 @@ export async function buildStandalone(outDir = here) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await buildStandalone();
-  console.log("wrote romy/bundle.js and romy/romy-ecosystem.html");
+  console.log("wrote simplified and technical Romy ecosystem views");
 }

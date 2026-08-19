@@ -15,7 +15,12 @@ test("committed Romy standalone artifacts match current source", async () => {
   try {
     await buildStandalone(outDir);
 
-    for (const name of ["bundle.js", "romy-ecosystem.html"]) {
+    for (const name of [
+      "bundle.js",
+      "simple-bundle.js",
+      "romy-ecosystem.html",
+      "romy-ecosystem-technical.html",
+    ]) {
       assert.equal(
         readFileSync(join(here, name), "utf8"),
         readFileSync(join(outDir, name), "utf8"),
@@ -25,4 +30,11 @@ test("committed Romy standalone artifacts match current source", async () => {
   } finally {
     rmSync(outDir, { recursive: true, force: true });
   }
+});
+
+test("simplified view keeps the technical audit map available", () => {
+  const html = readFileSync(join(here, "romy-ecosystem.html"), "utf8");
+
+  assert.match(html, /Romy - Ecosystem/);
+  assert.match(html, /romy-ecosystem-technical\.html/);
 });
