@@ -24,7 +24,7 @@
  * Refresh: replace the pinned html with the latest, then re-run:
  *   node romy/build-harness.mjs
  *
- * Provenance of pinned input: origin/main via PR #986 (refresh through #982).
+ * Provenance of pinned input: origin/main at b36e4463d (PR #1382 sign-off).
  * Still LOSSY: the tool has no node type for steerability / data-writes /
  * safety-flags / journeys, so that axis is flattened.
  * ------------------------------------------------------------------ */
