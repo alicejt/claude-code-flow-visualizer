@@ -589,14 +589,14 @@ function ArchitectureGraph() {
               className="graph-corpus"
               tabIndex="0"
               role="img"
-              aria-label="Strategy corpus routed by Position, Audience, Channels and Plan."
+              aria-label="Strategy corpus: Position, Audience, Channels, Plan, Content, Frameworks and Psychology."
               onMouseEnter={() => setActiveGraphItem({
                 id: 'strategy-corpus',
                 label: 'Strategy corpus',
                 kind: 'corpus',
                 group: 'strategy',
                 x: 500,
-                y: 256,
+                y: 238,
               })}
               onMouseLeave={() => setActiveGraphItem((current) => current?.id === 'strategy-corpus' ? null : current)}
               onFocus={() => setActiveGraphItem({
@@ -605,14 +605,15 @@ function ArchitectureGraph() {
                 kind: 'corpus',
                 group: 'strategy',
                 x: 500,
-                y: 256,
+                y: 238,
               })}
               onBlur={() => setActiveGraphItem((current) => current?.id === 'strategy-corpus' ? null : current)}
             >
-              <rect x="395" y="246" width="210" height="46" rx="6" />
-              <text className="graph-corpus-label" x="500" y="264" textAnchor="middle">STRATEGY CORPUS</text>
-              <text className="graph-corpus-sections" x="500" y="282" textAnchor="middle">Position · Audience · Channels · Plan</text>
-              <path d="M500 292 V305" />
+              <rect x="395" y="238" width="210" height="58" rx="6" />
+              <text className="graph-corpus-label" x="500" y="254" textAnchor="middle">STRATEGY CORPUS</text>
+              <text className="graph-corpus-sections" x="500" y="272" textAnchor="middle">Position · Audience · Channels · Plan</text>
+              <text className="graph-corpus-sections" x="500" y="287" textAnchor="middle">Content · Frameworks · Psychology</text>
+              <path d="M500 296 V305" />
             </g>
 
             <g className="graph-core" transform="translate(500 350)">
@@ -674,7 +675,7 @@ function ArchitectureGraph() {
               const y = activeGraphItem.y < 96 ? activeGraphItem.y + 20 : activeGraphItem.y - 68;
               const group = graphGroups.find((item) => item.id === activeGraphItem.group);
               const meta = activeGraphItem.meta || (activeGraphItem.kind === 'corpus'
-                ? 'Position · Audience · Channels · Plan'
+                ? 'Content · Frameworks · Psychology'
                 : `${activeGraphItem.kind === 'agent' ? 'Agent' : 'Deterministic skill'} · ${group?.label}`);
               return (
                 <g className="graph-tooltip" transform={`translate(${x} ${y})`} aria-hidden="true">
