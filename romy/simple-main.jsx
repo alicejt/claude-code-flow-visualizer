@@ -272,44 +272,165 @@ function ProductAreas() {
 }
 
 const graphGroups = [
-  { id: 'operations', label: 'Operations', x: 690, y: 180, count: 19, color: '#3b6ea5' },
-  { id: 'strategy', label: 'Strategy', x: 310, y: 180, count: 19, color: '#6a5fb8' },
-  { id: 'signals', label: 'Signals', x: 310, y: 510, count: 18, color: '#b5557c' },
-  { id: 'distribution', label: 'Distribution', x: 690, y: 510, count: 18, color: '#b4532a' },
+  { id: 'operations', label: 'Operations', x: 690, y: 180, color: '#3b6ea5' },
+  { id: 'strategy', label: 'Strategy', x: 310, y: 180, color: '#6a5fb8' },
+  { id: 'signals', label: 'Signals', x: 310, y: 510, color: '#b5557c' },
+  { id: 'distribution', label: 'Distribution', x: 690, y: 510, color: '#b4532a' },
 ];
 
+const distributionCapabilityIds = new Set([
+  'growth.articulation_synthesize',
+  'growth.doc_iterate',
+  'growth.doc_compose',
+  'strategy_diagnosis.geo_check',
+  'gtm_layer.strategy_drip',
+  'gtm_layer.strategy_research_emails',
+]);
+
+const signalCapabilityIds = new Set([
+  'growth.competitor_intel',
+  'crm.signal_triage',
+  'crm.company_enrichment',
+  'gtm_layer.channel_collection',
+  'gtm_layer.strategy_market_neighbor_poll',
+  'crm_sentiment.conversation_sentiment',
+  'growth.channel_discovery',
+  'growth.moment_instantiate',
+  'growth.niche_research',
+  'growth.audience_research',
+  'growth.competitor_research',
+  'crm.signal_promote',
+]);
+
+function capabilityId(file, kind) {
+  const parts = file.path.split('/');
+  return kind === 'agent'
+    ? parts.at(-1).replace(/\.md$/, '')
+    : parts.at(-2);
+}
+
+function capabilityGroup(id) {
+  if (
+    distributionCapabilityIds.has(id)
+    || /^(content\.|x_twitter\.|smart_email\.|outreach_draft\.|user_voice\.|workspace_tone\.)/.test(id)
+  ) {
+    return 'distribution';
+  }
+  if (signalCapabilityIds.has(id)) {
+    return 'signals';
+  }
+  if (
+    /^(crm\.next_action|capture\.|projects\.|meeting\.|assistant\.|finance_close\.|expense_receipt\.|dashboard\.|calendar\.|finance\.|knowledge\.|workspace_scoped\.)/.test(id)
+    || id === 'growth.dashboard_synopsis'
+  ) {
+    return 'operations';
+  }
+  return 'strategy';
+}
+
+function capabilityLabel(id) {
+  const label = id
+    .split('.').at(-1)
+    .replace(/_/g, ' ')
+    .replace(/\bsynthesize\b/g, 'synthesis')
+    .replace(/\bderive\b/g, 'derivation')
+    .replace(/\btov\b/g, 'tone of voice')
+    .replace(/\bgeo seo\b/g, 'GEO and SEO')
+    .replace(/\bgeo\b/g, 'GEO')
+    .replace(/\bicp\b/g, 'ICP');
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function systemLabel(id) {
+  return id
+    .replace(/\.(yml|yaml|md)$/, '')
+    .replace(/[-_.]/g, ' ')
+    .replace(/\bai\b/gi, 'AI')
+    .replace(/\bmcp\b/gi, 'MCP')
+    .replace(/\bgtm\b/gi, 'GTM')
+    .replace(/\bcrm\b/gi, 'CRM')
+    .replace(/\bgeo\b/gi, 'GEO')
+    .replace(/^./, (letter) => letter.toUpperCase());
+}
+
 function buildGraphNodes() {
-  let globalIndex = 0;
-  return graphGroups.flatMap((group) =>
-    Array.from({ length: group.count }, (_, index) => {
+  const files = ROMY_FILES
+    .filter((file) => file.path.startsWith('.claude/agents/') || file.path.startsWith('.claude/skills/'))
+    .map((file) => {
+      const kind = file.path.startsWith('.claude/agents/') ? 'agent' : 'skill';
+      const id = capabilityId(file, kind);
+      return { id, kind, group: capabilityGroup(id), label: capabilityLabel(id) };
+    });
+
+  return graphGroups.flatMap((group) => {
+    const capabilities = files.filter((file) => file.group === group.id);
+    return capabilities.map((capability, index) => {
       const angle = index * 2.3999632297;
       const radius = 34 + Math.sqrt(index) * 28;
-      const node = {
-        id: `capability-${globalIndex}`,
-        kind: globalIndex < 50 ? 'agent' : 'skill',
+      return {
+        ...capability,
         group: group.id,
         color: group.color,
         x: group.x + Math.cos(angle) * radius * 1.18,
         y: group.y + Math.sin(angle) * radius * 0.72,
       };
-      globalIndex += 1;
-      return node;
-    }),
-  );
+    });
+  });
 }
 
 const graphNodes = buildGraphNodes();
-const connectorNodes = Array.from({ length: 16 }, (_, index) => {
+const connectorFile = ROMY_FILES.find((file) => file.path === '.mcp.json');
+const connectorLabels = {
+  'mcp-write-server': 'External tool bridge',
+  'strategy-corpus': 'Strategy corpus',
+  'ai-trace': 'AI trace',
+  'fused-tone': 'Voice layer',
+  'prompts-module': 'Prompt composition',
+  'model-router': 'Model routing',
+  'steering-layer': 'Steering context',
+  'preview-sandbox': 'Safe preview',
+  'house-rules': 'Workspace rules',
+  'knowledge-bank': 'Company knowledge',
+  'seed-db-sync': 'Corpus sync',
+  'cron-schedules': 'Scheduled orchestration',
+  surfaces: 'Product surfaces',
+  supabase: 'Data layer',
+  'north-star-steer': 'Strategic direction',
+  'ai-gateway': 'AI gateway',
+};
+let connectorNames = [];
+try {
+  connectorNames = Object.keys(JSON.parse(connectorFile?.content || '{}').mcpServers || {});
+} catch {
+  connectorNames = [];
+}
+const connectorNodes = connectorNames.map((name, index) => {
   const angle = -Math.PI / 2 + (index / 16) * Math.PI * 2;
   return {
-    id: `connector-${index}`,
+    id: `connector-${name}`,
+    label: connectorLabels[name] || systemLabel(name),
     x: 500 + Math.cos(angle) * 420,
     y: 350 + Math.sin(angle) * 280,
   };
 });
 
+const scheduledRuns = ROMY_FILES
+  .filter((file) => file.path.startsWith('.github/workflows/'))
+  .map((file) => {
+    const name = file.path.split('/').at(-1);
+    return { id: `schedule-${name}`, label: systemLabel(name) };
+  });
+
+const guardrails = [
+  { id: 'external-action', label: 'External action block' },
+  { id: 'confirmed-write', label: 'Confirmed MCP write gate' },
+  { id: 'public-diagnosis', label: 'Public diagnosis guard' },
+  { id: 'audit-trace', label: 'Audit trace' },
+];
+
 function ArchitectureGraph() {
   const [focus, setFocus] = useState('all');
+  const [activeGraphItem, setActiveGraphItem] = useState(null);
   const focusLabels = {
     all: 'Showing the complete aggregated system',
     agents: 'Showing 50 agent nodes',
@@ -362,22 +483,51 @@ function ArchitectureGraph() {
             <g className={`graph-layer graph-connectors ${focus !== 'all' && focus !== 'connectors' ? 'dimmed' : ''}`}>
               {connectorNodes.map((connector, index) => {
                 const target = graphGroups[index % graphGroups.length];
+                const showConnector = () => setActiveGraphItem({ ...connector, kind: 'connector', meta: 'Connector' });
+                const hideConnector = () => setActiveGraphItem((current) => current?.id === connector.id ? null : current);
                 return (
-                  <g key={connector.id}>
+                  <g
+                    className="graph-detail-target"
+                    key={connector.id}
+                    tabIndex="0"
+                    role="img"
+                    aria-label={`${connector.label}. Connector.`}
+                    onMouseEnter={showConnector}
+                    onMouseLeave={hideConnector}
+                    onFocus={showConnector}
+                    onBlur={hideConnector}
+                    onClick={showConnector}
+                  >
                     <path className="connector-edge" d={`M${connector.x} ${connector.y} Q500 350 ${target.x} ${target.y}`} />
+                    <rect className="connector-hit-area" x={connector.x - 12} y={connector.y - 12} width="24" height="24" rx="3" />
+                    <rect className="connector-focus-ring" x={connector.x - 8} y={connector.y - 8} width="16" height="16" rx="2" />
                     <rect className="connector-node" x={connector.x - 4} y={connector.y - 4} width="8" height="8" rx="1" />
                   </g>
                 );
               })}
             </g>
 
-            <g className="graph-schedules" aria-hidden="true">
-              {Array.from({ length: 9 }, (_, index) => {
+            <g className="graph-schedules">
+              {scheduledRuns.map((schedule, index) => {
                 const x = 180 + index * 80;
                 const y = index % 2 === 0 ? 36 : 664;
+                const showSchedule = () => setActiveGraphItem({ ...schedule, kind: 'schedule', meta: 'Scheduled run', x, y });
+                const hideSchedule = () => setActiveGraphItem((current) => current?.id === schedule.id ? null : current);
                 return (
-                  <g key={`schedule-${index}`}>
+                  <g
+                    className="graph-detail-target"
+                    key={schedule.id}
+                    tabIndex="0"
+                    role="img"
+                    aria-label={`${schedule.label}. Scheduled run.`}
+                    onMouseEnter={showSchedule}
+                    onMouseLeave={hideSchedule}
+                    onFocus={showSchedule}
+                    onBlur={hideSchedule}
+                    onClick={showSchedule}
+                  >
                     <path d={`M${x} ${y} L${x} ${y < 100 ? 74 : 626}`} />
+                    <rect className="schedule-hit-area" x={x - 14} y={y - 10} width="28" height="20" />
                     <path className="schedule-tick" d={`M${x - 10} ${y} H${x + 10}`} />
                   </g>
                 );
@@ -407,46 +557,101 @@ function ArchitectureGraph() {
             <g className="graph-capability-nodes">
               {graphNodes.map((node) => {
                 const isDimmed = focus !== 'all' && focus !== `${node.kind}s`;
-                return node.kind === 'agent' ? (
-                  <circle
+                const showNode = () => setActiveGraphItem(node);
+                const hideNode = () => setActiveGraphItem((current) => current?.id === node.id ? null : current);
+                return (
+                  <g
                     key={node.id}
-                    className={isDimmed ? 'dimmed' : ''}
-                    cx={node.x}
-                    cy={node.y}
-                    r="4.2"
-                    fill={node.color}
-                  />
-                ) : (
-                  <circle
-                    key={node.id}
-                    className={isDimmed ? 'dimmed' : ''}
-                    cx={node.x}
-                    cy={node.y}
-                    r="4.8"
-                    fill="#ffffff"
-                    stroke={node.color}
-                    strokeWidth="1.5"
-                  />
+                    className={`graph-node-hit ${isDimmed ? 'dimmed' : ''}`}
+                    tabIndex="0"
+                    role="img"
+                    aria-label={`${node.label}. ${node.kind === 'agent' ? 'Agent' : 'Deterministic skill'} in ${graphGroups.find((group) => group.id === node.group)?.label}.`}
+                    onMouseEnter={showNode}
+                    onMouseLeave={hideNode}
+                    onFocus={showNode}
+                    onBlur={hideNode}
+                    onClick={showNode}
+                  >
+                    <circle className="node-hit-area" cx={node.x} cy={node.y} r="13" />
+                    <circle className="node-focus-ring" cx={node.x} cy={node.y} r="8.5" />
+                    {node.kind === 'agent' ? (
+                      <circle cx={node.x} cy={node.y} r="4.2" fill={node.color} />
+                    ) : (
+                      <circle cx={node.x} cy={node.y} r="4.8" fill="#ffffff" stroke={node.color} strokeWidth="1.5" />
+                    )}
+                  </g>
                 );
               })}
+            </g>
+
+            <g
+              className="graph-corpus"
+              tabIndex="0"
+              role="img"
+              aria-label="Strategy corpus routed by Position, Audience, Channels and Plan."
+              onMouseEnter={() => setActiveGraphItem({
+                id: 'strategy-corpus',
+                label: 'Strategy corpus',
+                kind: 'corpus',
+                group: 'strategy',
+                x: 500,
+                y: 256,
+              })}
+              onMouseLeave={() => setActiveGraphItem((current) => current?.id === 'strategy-corpus' ? null : current)}
+              onFocus={() => setActiveGraphItem({
+                id: 'strategy-corpus',
+                label: 'Strategy corpus',
+                kind: 'corpus',
+                group: 'strategy',
+                x: 500,
+                y: 256,
+              })}
+              onBlur={() => setActiveGraphItem((current) => current?.id === 'strategy-corpus' ? null : current)}
+            >
+              <rect x="395" y="246" width="210" height="46" rx="6" />
+              <text className="graph-corpus-label" x="500" y="264" textAnchor="middle">STRATEGY CORPUS</text>
+              <text className="graph-corpus-sections" x="500" y="282" textAnchor="middle">Position · Audience · Channels · Plan</text>
+              <path d="M500 292 V305" />
             </g>
 
             <g className="graph-core" transform="translate(500 350)">
               <rect x="-84" y="-45" width="168" height="90" rx="10" />
               <text className="graph-core-label" textAnchor="middle" y="-20">ROMY CORE</text>
               <text className="graph-core-title" textAnchor="middle" y="6">Shared context</text>
-              <text className="graph-core-copy" textAnchor="middle" y="28">method · company · record</text>
+              <text className="graph-core-copy" textAnchor="middle" y="28">company context · outcome record</text>
             </g>
 
             <g className="graph-guardrails" transform="translate(858 208)">
               <text className="graph-small-label" x="40" y="0" textAnchor="middle">GUARDRAILS ×4</text>
               <path className="guardrail-spine" d="M40 24 V260" />
-              {[0, 1, 2, 3].map((index) => (
-                <g key={`guardrail-${index}`} transform={`translate(0 ${40 + index * 60})`}>
+              {guardrails.map((guardrail, index) => {
+                const showGuardrail = () => setActiveGraphItem({
+                  ...guardrail,
+                  kind: 'guardrail',
+                  meta: 'Guardrail',
+                  x: 898,
+                  y: 263 + index * 60,
+                });
+                const hideGuardrail = () => setActiveGraphItem((current) => current?.id === guardrail.id ? null : current);
+                return (
+                <g
+                  className="graph-detail-target"
+                  key={guardrail.id}
+                  transform={`translate(0 ${40 + index * 60})`}
+                  tabIndex="0"
+                  role="img"
+                  aria-label={`${guardrail.label}. Guardrail.`}
+                  onMouseEnter={showGuardrail}
+                  onMouseLeave={hideGuardrail}
+                  onFocus={showGuardrail}
+                  onBlur={hideGuardrail}
+                  onClick={showGuardrail}
+                >
                   <rect width="80" height="30" rx="4" />
                   <text x="40" y="20" textAnchor="middle">0{index + 1}</text>
                 </g>
-              ))}
+                );
+              })}
             </g>
 
             <path className="approval-edge" d="M820 350 H850 M930 350 H967" />
@@ -461,6 +666,23 @@ function ArchitectureGraph() {
 
             <path className="feedback-edge" d="M1063 438 C1063 606 750 640 512 444" />
             <text className="feedback-label" x="820" y="632" textAnchor="middle">Outcome returns to the record</text>
+
+            {activeGraphItem && (() => {
+              const width = 218;
+              const x = Math.max(18, Math.min(activeGraphItem.x - width / 2, 1182 - width));
+              const y = activeGraphItem.y < 96 ? activeGraphItem.y + 20 : activeGraphItem.y - 68;
+              const group = graphGroups.find((item) => item.id === activeGraphItem.group);
+              const meta = activeGraphItem.meta || (activeGraphItem.kind === 'corpus'
+                ? 'Position · Audience · Channels · Plan'
+                : `${activeGraphItem.kind === 'agent' ? 'Agent' : 'Deterministic skill'} · ${group?.label}`);
+              return (
+                <g className="graph-tooltip" transform={`translate(${x} ${y})`} aria-hidden="true">
+                  <rect width={width} height="52" rx="6" />
+                  <text className="graph-tooltip-title" x="12" y="21">{activeGraphItem.label}</text>
+                  <text className="graph-tooltip-meta" x="12" y="39">{meta}</text>
+                </g>
+              );
+            })()}
           </svg>
         </div>
 

@@ -39,3 +39,12 @@ test("public ecosystem view omits the internal technical map", () => {
   assert.doesNotMatch(html, /romy-ecosystem-technical\.html/);
   assert.match(html, /Behind the scenes/);
 });
+
+test("public ecosystem view includes named hover detail and corpus routing", () => {
+  const html = readFileSync(join(here, "romy-ecosystem.html"), "utf8");
+  const source = readFileSync(join(here, "simple-main.jsx"), "utf8");
+
+  assert.match(html, /graph-node-hit/);
+  assert.match(source, /External action block/);
+  assert.match(source, /Position · Audience · Channels · Plan/);
+});

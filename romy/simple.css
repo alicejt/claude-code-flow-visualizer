@@ -425,13 +425,34 @@ footer {
 }
 
 .graph-layer,
-.graph-capability-nodes circle {
+.graph-node-hit {
   transition: opacity 180ms ease;
 }
 
 .graph-layer.dimmed,
-.graph-capability-nodes .dimmed {
+.graph-node-hit.dimmed {
   opacity: 0.1;
+}
+
+.graph-node-hit {
+  cursor: help;
+  outline: none;
+}
+
+.node-hit-area {
+  fill: transparent;
+}
+
+.node-focus-ring {
+  fill: none;
+  stroke: var(--teal);
+  stroke-opacity: 0;
+  stroke-width: 1.2;
+}
+
+.graph-node-hit:hover .node-focus-ring,
+.graph-node-hit:focus .node-focus-ring {
+  stroke-opacity: 0.52;
 }
 
 .connector-edge {
@@ -448,6 +469,29 @@ footer {
   stroke-width: 1;
 }
 
+.graph-detail-target {
+  cursor: help;
+  outline: none;
+}
+
+.connector-hit-area,
+.schedule-hit-area {
+  fill: transparent;
+  stroke: none;
+}
+
+.connector-focus-ring {
+  fill: none;
+  stroke: var(--teal);
+  stroke-opacity: 0;
+  stroke-width: 1;
+}
+
+.graph-detail-target:hover .connector-focus-ring,
+.graph-detail-target:focus .connector-focus-ring {
+  stroke-opacity: 0.52;
+}
+
 .graph-schedules path {
   fill: none;
   stroke: var(--ink);
@@ -461,6 +505,12 @@ footer {
   stroke: var(--blue);
   stroke-opacity: 0.72;
   stroke-width: 1.5;
+}
+
+.graph-schedules .graph-detail-target:hover .schedule-tick,
+.graph-schedules .graph-detail-target:focus .schedule-tick {
+  stroke-opacity: 1;
+  stroke-width: 2.5;
 }
 
 .graph-capability-edges path {
@@ -481,6 +531,42 @@ footer {
 .graph-group-label path {
   fill: none;
   stroke-width: 1.5;
+}
+
+.graph-corpus {
+  cursor: help;
+  outline: none;
+}
+
+.graph-corpus rect {
+  fill: var(--surface);
+  stroke: rgba(106, 95, 184, 0.38);
+  stroke-width: 1;
+}
+
+.graph-corpus > path {
+  fill: none;
+  stroke: rgba(106, 95, 184, 0.56);
+  stroke-width: 1;
+}
+
+.graph-corpus:focus rect,
+.graph-corpus:hover rect {
+  stroke: var(--violet);
+}
+
+.graph-corpus-label {
+  fill: var(--violet);
+  font-family: var(--font-sans);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+}
+
+.graph-corpus-sections {
+  fill: var(--secondary);
+  font-family: var(--font-sans);
+  font-size: 9px;
 }
 
 .graph-core > rect {
@@ -530,6 +616,12 @@ footer {
   font-weight: 600;
 }
 
+.graph-guardrails .graph-detail-target:hover rect,
+.graph-guardrails .graph-detail-target:focus rect {
+  stroke: var(--teal);
+  stroke-width: 1.4;
+}
+
 .graph-guardrails .graph-small-label {
   fill: var(--muted);
 }
@@ -550,6 +642,33 @@ footer {
 .feedback-label {
   fill: var(--coral);
   font-size: 10.5px;
+}
+
+.graph-tooltip {
+  pointer-events: none;
+}
+
+.graph-tooltip rect {
+  fill: var(--ink);
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1;
+  filter: drop-shadow(0 7px 14px rgba(28, 26, 33, 0.14));
+}
+
+.graph-tooltip-title,
+.graph-tooltip-meta {
+  font-family: var(--font-sans);
+}
+
+.graph-tooltip-title {
+  fill: var(--surface);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.graph-tooltip-meta {
+  fill: rgba(255, 255, 255, 0.68);
+  font-size: 9.5px;
 }
 
 .approval-gate rect {
