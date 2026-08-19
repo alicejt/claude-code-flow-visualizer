@@ -272,10 +272,10 @@ function ProductAreas() {
 }
 
 const graphGroups = [
-  { id: 'operations', label: 'Operations', x: 690, y: 180, count: 19, color: '#3b6ea5', tint: '#e3eef7' },
-  { id: 'strategy', label: 'Strategy', x: 310, y: 180, count: 19, color: '#6a5fb8', tint: '#ece9fa' },
-  { id: 'signals', label: 'Signals', x: 310, y: 510, count: 18, color: '#b5557c', tint: '#fbe4ee' },
-  { id: 'distribution', label: 'Distribution', x: 690, y: 510, count: 18, color: '#b4532a', tint: '#fbe9da' },
+  { id: 'operations', label: 'Operations', x: 690, y: 180, count: 19, color: '#3b6ea5' },
+  { id: 'strategy', label: 'Strategy', x: 310, y: 180, count: 19, color: '#6a5fb8' },
+  { id: 'signals', label: 'Signals', x: 310, y: 510, count: 18, color: '#b5557c' },
+  { id: 'distribution', label: 'Distribution', x: 690, y: 510, count: 18, color: '#b4532a' },
 ];
 
 function buildGraphNodes() {
@@ -365,7 +365,7 @@ function ArchitectureGraph() {
                 return (
                   <g key={connector.id}>
                     <path className="connector-edge" d={`M${connector.x} ${connector.y} Q500 350 ${target.x} ${target.y}`} />
-                    <rect className="connector-node" x={connector.x - 5} y={connector.y - 5} width="10" height="10" rx="2" />
+                    <rect className="connector-node" x={connector.x - 4} y={connector.y - 4} width="8" height="8" rx="1" />
                   </g>
                 );
               })}
@@ -378,7 +378,7 @@ function ArchitectureGraph() {
                 return (
                   <g key={`schedule-${index}`}>
                     <path d={`M${x} ${y} L${x} ${y < 100 ? 74 : 626}`} />
-                    <rect x={x - 12} y={y - 4} width="24" height="8" rx="4" />
+                    <path className="schedule-tick" d={`M${x - 10} ${y} H${x + 10}`} />
                   </g>
                 );
               })}
@@ -398,9 +398,9 @@ function ArchitectureGraph() {
             </g>
 
             {graphGroups.map((group) => (
-              <g className="graph-group-label" key={group.id} transform={`translate(${group.x - 57} ${group.y - 18})`}>
-                <rect width="114" height="36" rx="18" fill={group.tint} />
-                <text x="57" y="22" textAnchor="middle" fill={group.color}>{group.label}</text>
+              <g className="graph-group-label" key={group.id} transform={`translate(${group.x - 52} ${group.y - 12})`}>
+                <path d="M0 0 H24" stroke={group.color} />
+                <text x="0" y="24" fill={group.color}>{group.label}</text>
               </g>
             ))}
 
@@ -413,7 +413,7 @@ function ArchitectureGraph() {
                     className={isDimmed ? 'dimmed' : ''}
                     cx={node.x}
                     cy={node.y}
-                    r="5.4"
+                    r="4.2"
                     fill={node.color}
                   />
                 ) : (
@@ -422,29 +422,29 @@ function ArchitectureGraph() {
                     className={isDimmed ? 'dimmed' : ''}
                     cx={node.x}
                     cy={node.y}
-                    r="6"
+                    r="4.8"
                     fill="#ffffff"
                     stroke={node.color}
-                    strokeWidth="2"
+                    strokeWidth="1.5"
                   />
                 );
               })}
             </g>
 
             <g className="graph-core" transform="translate(500 350)">
-              <circle r="78" />
-              <circle className="graph-core-inner" r="56" />
-              <image href={romyMark} x="-20" y="-37" width="40" height="40" />
-              <text className="graph-core-title" textAnchor="middle" y="18">Shared context</text>
-              <text className="graph-core-copy" textAnchor="middle" y="40">method · company · record</text>
+              <rect x="-84" y="-45" width="168" height="90" rx="10" />
+              <text className="graph-core-label" textAnchor="middle" y="-20">ROMY CORE</text>
+              <text className="graph-core-title" textAnchor="middle" y="6">Shared context</text>
+              <text className="graph-core-copy" textAnchor="middle" y="28">method · company · record</text>
             </g>
 
-            <g className="graph-guardrails" transform="translate(862 218)">
-              <text className="graph-small-label" x="34" y="-18" textAnchor="middle">4 guardrails</text>
+            <g className="graph-guardrails" transform="translate(858 208)">
+              <text className="graph-small-label" x="40" y="0" textAnchor="middle">GUARDRAILS ×4</text>
+              <path className="guardrail-spine" d="M40 24 V260" />
               {[0, 1, 2, 3].map((index) => (
-                <g key={`guardrail-${index}`} transform={`translate(0 ${index * 76})`}>
-                  <rect width="68" height="48" rx="12" />
-                  <path d="M34 11 45 16v9c0 7-4.5 12-11 15-6.5-3-11-8-11-15v-9l11-5Z" />
+                <g key={`guardrail-${index}`} transform={`translate(0 ${40 + index * 60})`}>
+                  <rect width="80" height="30" rx="4" />
+                  <text x="40" y="20" textAnchor="middle">0{index + 1}</text>
                 </g>
               ))}
             </g>
@@ -452,7 +452,7 @@ function ArchitectureGraph() {
             <path className="approval-edge" d="M820 350 H850 M930 350 H967" />
 
             <g className="approval-gate" transform="translate(968 278)">
-              <rect width="190" height="144" rx="18" />
+              <rect width="190" height="144" rx="10" />
               <text className="graph-small-label" x="95" y="32" textAnchor="middle">Human approval</text>
               <text className="approval-title" x="95" y="64" textAnchor="middle">You decide</text>
               <text className="approval-option" x="95" y="90" textAnchor="middle">approve · edit · reject</text>
